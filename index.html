@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Software Audit Tool</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @media print {
+            body { background: white; }
+            .no-print { display: none !important; }
+            .print-break { page-break-before: always; }
+            .shadow-sm, .shadow-md { box-shadow: none !important; border: 1px solid #e2e8f0; }
+            #report-view { display: block !important; }
+            #form-view { display: none !important; }
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-800 font-sans pb-20">
+
+    <!-- Header -->
+    <header class="bg-teal-700 text-white p-6 shadow-md md:px-12 flex justify-between items-center">
+        <div>
+            <h1 class="text-2xl md:text-3xl font-bold flex items-center gap-3">
+                <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"/></svg>
+                The Material Doctor
+            </h1>
+            <p class="text-teal-100 mt-2">Software Audit Handout: Evaluating Educational Tools</p>
+        </div>
+        <button id="btn-edit-audit" onclick="toggleView('form')" class="hidden no-print flex items-center gap-2 bg-teal-800 hover:bg-teal-900 px-4 py-2 rounded-lg transition-colors text-white font-medium">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            Edit Audit
+        </button>
+    </header>
+
+    <main class="max-w-4xl mx-auto p-4 md:p-6 space-y-8 mt-4">
+        
+        <!-- ============================================================== -->
+        <!-- FORM VIEW                                                      -->
+        <!-- ============================================================== -->
+        <div id="form-view" class="block space-y-8">
+            
+            <!-- 1. Introduction -->
+            <section class="bg-white rounded-xl shadow-sm p-6 border-l-4 border-teal-500">
+                <h2 class="text-xl font-bold text-teal-800 mb-3">1. Introduction: The "Material Doctor" Goal</h2>
+                <p class="text-slate-600 leading-relaxed">
+                    Welcome, future teachers! To be a good "Material Doctor," you must examine your software to see if it is healthy and strong for your classroom. Just like a doctor looks for symptoms of sickness, we look for "symptoms" of bad design. We want our software to be healthy so our students can learn without stress or "cognitive load" (this is when the brain gets too tired because the screen is messy).
+                </p>
+                
+                <div class="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1">Software Being Evaluated</label>
+                        <input type="text" id="softwareName" class="w-full p-2 border border-slate-300 rounded focus:ring-2 focus:ring-teal-500 outline-none" placeholder="e.g. Duolingo, Kahoot" />
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1">Teacher Name</label>
+                        <input type="text" id="teacherName" class="w-full p-2 border border-slate-300 rounded focus:ring-2 focus:ring-teal-500 outline-none" placeholder="Your name" />
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1">Date</label>
+                        <input type="date" id="date" class="w-full p-2 border border-slate-300 rounded focus:ring-2 focus:ring-teal-500 outline-none" />
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. Checklist 1 -->
+            <section class="bg-white rounded-xl shadow-sm overflow-hidden">
+                <div class="bg-slate-100 p-4 border-b border-slate-200">
+                    <h2 class="text-xl font-bold text-slate-800">2. Checklist 1: Flexible Tools (The Swiss Army Knife Check)</h2>
+                    <p class="text-sm text-slate-600 mt-1"><strong>Your Diagnosis:</strong> Use this table to see if the software is a "real-world" tool that can be personalized for your specific learners.</p>
+                </div>
+                <div class="divide-y divide-slate-100" id="checklist1-container">
+                    <!-- Injected by JS -->
+                </div>
+            </section>
+
+            <!-- 3. Checklist 2 -->
+            <section class="bg-white rounded-xl shadow-sm overflow-hidden">
+                <div class="bg-slate-100 p-4 border-b border-slate-200">
+                    <h2 class="text-xl font-bold text-slate-800">3. Checklist 2: Independent Learning (The Independent Learner Check)</h2>
+                    <p class="text-sm text-slate-600 mt-1"><strong>Your Diagnosis:</strong> Use this table to see if the software helps students work on their own through "scaffolding" (breaking big tasks into small steps).</p>
+                </div>
+                <div class="divide-y divide-slate-100" id="checklist2-container">
+                    <!-- Injected by JS -->
+                </div>
+            </section>
+
+            <!-- 4. Visual Design Check -->
+            <section class="bg-white rounded-xl shadow-sm overflow-hidden">
+                <div class="bg-slate-100 p-4 border-b border-slate-200">
+                    <h2 class="text-xl font-bold text-slate-800">4. Visual Design Check (Quick Tips)</h2>
+                    <p class="text-sm text-slate-600 mt-1">A clean design helps the brain focus. Look for these "Aesthetic" symptoms:</p>
+                </div>
+                <div class="divide-y divide-slate-100 p-4 md:p-6 space-y-6" id="visual-container">
+                    <!-- Injected by JS -->
+                </div>
+            </section>
+
+            <!-- 5. Final Verdict -->
+            <section class="bg-white rounded-xl shadow-sm overflow-hidden border-2 border-teal-100">
+                <div class="bg-teal-50 p-4 border-b border-teal-100">
+                    <h2 class="text-xl font-bold text-teal-800">5. Final Verdict: Your Recommendation & Treatment Plan</h2>
+                </div>
+                <div class="p-4 md:p-6 space-y-6">
+                    
+                    <div>
+                        <label class="block font-medium text-slate-800 mb-2">Would you use this software in your class? Why or why not?</label>
+                        <textarea id="useInClass" rows="3" class="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-500 outline-none resize-none" placeholder="Reflect on your findings above..."></textarea>
+                    </div>
+
+                    <div>
+                        <label class="block font-medium text-slate-800 mb-2">What is one "treatment" (change) you would make to make it better for your students?</label>
+                        <textarea id="treatment" rows="3" class="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-500 outline-none resize-none" placeholder="E.g., I would provide a vocabulary list beforehand..."></textarea>
+                    </div>
+
+                    <div>
+                        <label class="block font-medium text-slate-800 mb-2">The Revision Principle: How will you take notes on how your students use this software so you can make the lesson better next time?</label>
+                        <textarea id="revision" rows="3" class="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-500 outline-none resize-none" placeholder="E.g., I will observe if they ask for help with instructions..."></textarea>
+                    </div>
+
+                    <div class="bg-slate-50 p-4 rounded-lg border border-slate-200 mt-4">
+                        <label class="block font-bold text-slate-800 mb-3 text-lg">Final Recommendation</label>
+                        <div class="flex flex-col sm:flex-row gap-4" id="recommendation-container">
+                            <!-- Recommendations injected by JS -->
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- Actions -->
+            <div class="flex justify-end pt-4 pb-12">
+                <button onclick="generateReport()" class="bg-teal-600 hover:bg-teal-700 text-white px-8 py-3 rounded-xl font-bold text-lg flex items-center gap-2 shadow-lg transition-transform active:scale-95">
+                    Review & Download 
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- ============================================================== -->
+        <!-- REPORT VIEW (For Printing & Downloading)                       -->
+        <!-- ============================================================== -->
+        <div id="report-view" class="hidden space-y-8 print:space-y-6">
+            
+            <div class="no-print bg-blue-50 text-blue-800 p-4 rounded-xl border border-blue-200 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-blue-600"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                    <p class="font-medium">Your audit is ready! Choose how you want to save it.</p>
+                </div>
+                <div class="flex gap-3 w-full sm:w-auto">
+                    <button onclick="downloadTextSummary()" class="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-white text-blue-700 border border-blue-300 hover:bg-blue-100 px-4 py-2 rounded-lg font-medium transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><line x1="10" y1="9" x2="8" y2="9"/></svg>
+                        Save as .txt
+                    </button>
+                    <button onclick="window.print()" class="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium shadow transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
+                        Print / PDF
+                    </button>
+                </div>
+            </div>
+
+            <!-- Printable Document Start -->
+            <div class="bg-white shadow-md rounded-xl p-8 md:p-12 print:shadow-none print:p-0">
+                
+                <div class="border-b-2 border-teal-800 pb-6 mb-6">
+                    <h1 class="text-3xl font-black text-slate-800 mb-2">Educational Software Audit</h1>
+                    <div class="grid grid-cols-2 md:grid-cols-3 gap-4 text-slate-600 mt-4">
+                        <p><strong>Software:</strong> <span id="rep-software">____________________</span></p>
+                        <p><strong>Teacher:</strong> <span id="rep-teacher">____________________</span></p>
+                        <p><strong>Date:</strong> <span id="rep-date">____________________</span></p>
+                    </div>
+                </div>
+
+                <!-- Health Score Mini-Widget -->
+                <div class="mb-8 p-4 bg-slate-50 border border-slate-200 rounded-lg flex items-center gap-4">
+                    <div class="p-3 bg-teal-100 text-teal-800 rounded-full">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"/></svg>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-slate-800">Software Health Score</h3>
+                        <p class="text-sm text-slate-600" id="rep-score">
+                            0 positive indicators out of 0 answered questions.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="space-y-6">
+                    <section>
+                        <h2 class="text-xl font-bold text-teal-800 mb-4 border-b border-teal-100 pb-2">1. Flexible Tools (The Swiss Army Knife Check)</h2>
+                        <ul class="space-y-3" id="rep-c1-list"></ul>
+                    </section>
+
+                    <section>
+                        <h2 class="text-xl font-bold text-teal-800 mb-4 border-b border-teal-100 pb-2">2. Independent Learning</h2>
+                        <ul class="space-y-3" id="rep-c2-list"></ul>
+                    </section>
+
+                    <section class="print-break">
+                        <h2 class="text-xl font-bold text-teal-800 mb-4 border-b border-teal-100 pb-2 mt-8 print:mt-0">3. Visual Design Check</h2>
+                        <ul class="space-y-3" id="rep-v-list"></ul>
+                    </section>
+
+                    <section class="mt-8 bg-slate-50 p-6 rounded-xl border border-slate-200">
+                        <h2 class="text-2xl font-bold text-teal-800 mb-6">4. Final Verdict & Treatment Plan</h2>
+                        
+                        <div class="space-y-6">
+                            <div>
+                                <h4 class="font-bold text-slate-700 mb-1">Would you use this software in your class? Why or why not?</h4>
+                                <p id="rep-use" class="text-slate-600 italic bg-white p-3 border border-slate-200 rounded min-h-[3rem]"></p>
+                            </div>
+
+                            <div>
+                                <h4 class="font-bold text-slate-700 mb-1">Proposed Treatment (Change to make it better):</h4>
+                                <p id="rep-treatment" class="text-slate-600 italic bg-white p-3 border border-slate-200 rounded min-h-[3rem]"></p>
+                            </div>
+
+                            <div>
+                                <h4 class="font-bold text-slate-700 mb-1">Revision Principle (How you will take notes during class):</h4>
+                                <p id="rep-revision" class="text-slate-600 italic bg-white p-3 border border-slate-200 rounded min-h-[3rem]"></p>
+                            </div>
+                        </div>
+
+                        <div class="mt-8 pt-6 border-t-2 border-slate-200">
+                            <h3 class="text-lg font-bold text-slate-700 inline-block mr-4">Final Recommendation:</h3>
+                            <span id="rep-recommendation" class="inline-block px-4 py-2 rounded font-bold text-lg bg-slate-200 text-slate-600">
+                                NOT SELECTED
+                            </span>
+                        </div>
+                    </section>
+                    
+                    <div class="text-center text-slate-400 text-sm mt-12 pt-8">
+                        <p>Documented securely to track professional development progress.</p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Data Structures
+        const checklist1 = [
+            { id: 'c1q1', q: 'Can the teacher add their own words or vocabulary lists?', tip: 'Personalization: Students learn better when the words match their own lives and interests.' },
+            { id: 'c1q2', q: 'Does the software use real news, songs, or videos instead of "made-up" school language?', tip: 'Authenticity: Real-world language (like TikTok or news) motivates students more than textbook English.' },
+            { id: 'c1q3', q: 'Does it allow students to talk to each other to solve tasks?', tip: 'Interaction: Research shows that "negotiated interaction" is how students actually acquire a language.' },
+            { id: 'c1q4', q: 'Does it connect to real tools like the Oxford Learner’s Dictionary or Google?', tip: 'Learner Resources: Good software doesn\'t "reinvent the wheel"; it uses the best tools available.' },
+            { id: 'c1q5', q: 'Are instructions simple (e.g., "Did you understand?") and use Arabic numbers (1, 2, 3)?', tip: 'Learner-Centered: Avoid "teacher-talk" like "Reading Comprehension" or Roman numerals which are harder to read.' }
+        ];
+
+        const checklist2 = [
+            { id: 'c2q1', q: 'Does the software give immediate feedback (tells them "Right" or "Wrong" fast)?', tip: 'Corrective Feedback: Students need to see their mistakes early so they can fix their thinking.' },
+            { id: 'c2q2', q: 'Are tasks broken down into small, manageable "chunks"?', tip: 'Scaffolding: If a task is too big, the brain gets "overloaded" and stops learning.' },
+            { id: 'c2q3', q: 'Does the software include clear examples for every activity?', tip: 'Confidence: Seeing an example first helps students feel "de-stressed" and ready to work.' },
+            { id: 'c2q4', q: 'Is there a clear way for students to see their progress (like a progress bar)?', tip: 'Motivation: Students work harder when they see how much they have finished.' }
+        ];
+
+        const visualChecklist = [
+            { id: 'v1', q: 'Look for White Space: Is the screen clean? Sufficient white space allows the learners\' eyes to rest.' },
+            { id: 'v2', q: 'Helpful Images: Are the pictures there to explain the words? Images should be a "retrieval tool" for learning, not just decoration.' },
+            { id: 'v3', q: 'The "Style" Rule: Check the text styles. Do they use only one formatting choice at a time (Bold, Italics, OR Underline) without creating visual noise?' }
+        ];
+
+        const recommendations = ['Excellent', 'Good', 'Needs Improvement'];
+
+        // Initialize Date
+        document.getElementById('date').value = new Date().toISOString().split('T')[0];
+
+        // Helper to generate radio group HTML
+        function generateRadioGroup(id) {
+            return `
+            <div class="flex gap-4 mt-2">
+                <label class="flex items-center gap-2 cursor-pointer">
+                    <input type="radio" name="${id}" value="yes" class="w-4 h-4 text-teal-600 focus:ring-teal-500"/>
+                    <span class="font-medium text-gray-700">Yes</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer">
+                    <input type="radio" name="${id}" value="no" class="w-4 h-4 text-rose-600 focus:ring-rose-500"/>
+                    <span class="font-medium text-gray-700">No</span>
+                </label>
+            </div>`;
+        }
+
+        // Render Form Sections
+        document.getElementById('checklist1-container').innerHTML = checklist1.map((item, index) => `
+            <div class="p-4 md:p-6 grid grid-cols-1 md:grid-cols-3 gap-4 hover:bg-slate-50 transition-colors">
+                <div class="md:col-span-2 space-y-3">
+                    <p class="font-medium text-slate-800">${index + 1}. ${item.q}</p>
+                    ${generateRadioGroup(item.id)}
+                </div>
+                <div class="bg-blue-50 text-blue-800 p-3 rounded-lg text-sm border border-blue-100">
+                    <strong>Mentor Tip:</strong> ${item.tip}
+                </div>
+            </div>
+        `).join('');
+
+        document.getElementById('checklist2-container').innerHTML = checklist2.map((item, index) => `
+            <div class="p-4 md:p-6 grid grid-cols-1 md:grid-cols-3 gap-4 hover:bg-slate-50 transition-colors">
+                <div class="md:col-span-2 space-y-3">
+                    <p class="font-medium text-slate-800">${index + 1}. ${item.q}</p>
+                    ${generateRadioGroup(item.id)}
+                </div>
+                <div class="bg-blue-50 text-blue-800 p-3 rounded-lg text-sm border border-blue-100">
+                    <strong>Mentor Tip:</strong> ${item.tip}
+                </div>
+            </div>
+        `).join('');
+
+        document.getElementById('visual-container').innerHTML = visualChecklist.map(item => `
+            <div class="pt-4 first:pt-0">
+                <p class="font-medium text-slate-800 mb-3">${item.q}</p>
+                ${generateRadioGroup(item.id)}
+            </div>
+        `).join('');
+
+        // Render Recommendation Buttons
+        document.getElementById('recommendation-container').innerHTML = recommendations.map(option => `
+            <label class="rec-label flex-1 flex justify-center items-center gap-2 p-3 rounded-lg border-2 cursor-pointer transition-all border-slate-200 hover:border-teal-200 text-slate-600">
+                <input type="radio" name="recommendation" value="${option}" class="hidden" onchange="updateRecommendationStyles(this)" />
+                <span class="font-medium">${option}</span>
+            </label>
+        `).join('');
+
+        function updateRecommendationStyles(selectedInput) {
+            document.querySelectorAll('.rec-label').forEach(label => {
+                label.className = "rec-label flex-1 flex justify-center items-center gap-2 p-3 rounded-lg border-2 cursor-pointer transition-all border-slate-200 hover:border-teal-200 text-slate-600";
+            });
+            selectedInput.parentElement.className = "rec-label flex-1 flex justify-center items-center gap-2 p-3 rounded-lg border-2 cursor-pointer transition-all border-teal-500 bg-teal-50 text-teal-800";
+        }
+
+        // View Toggling
+        function toggleView(view) {
+            const formView = document.getElementById('form-view');
+            const reportView = document.getElementById('report-view');
+            const btnEdit = document.getElementById('btn-edit-audit');
+
+            if (view === 'report') {
+                formView.classList.add('hidden');
+                reportView.classList.remove('hidden');
+                btnEdit.classList.remove('hidden');
+                window.scrollTo(0, 0);
+            } else {
+                formView.classList.remove('hidden');
+                reportView.classList.add('hidden');
+                btnEdit.classList.add('hidden');
+                window.scrollTo(0, 0);
+            }
+        }
+
+        // Get value helper
+        const getVal = (id) => document.querySelector(`input[name="${id}"]:checked`)?.value || null;
+        const getText = (id) => document.getElementById(id).value || '';
+
+        function generateReport() {
+            // Populate Basic Info
+            document.getElementById('rep-software').textContent = getText('softwareName') || '____________________';
+            document.getElementById('rep-teacher').textContent = getText('teacherName') || '____________________';
+            document.getElementById('rep-date').textContent = getText('date') || '____________________';
+
+            // Calculate Score & Populate Lists
+            let yesCount = 0;
+            let totalAnswered = 0;
+
+            const renderList = (containerId, items) => {
+                const html = items.map((item, i) => {
+                    const ans = getVal(item.id);
+                    if (ans) totalAnswered++;
+                    if (ans === 'yes') yesCount++;
+
+                    let colorClass = 'text-slate-400';
+                    if (ans === 'yes') colorClass = 'text-teal-600';
+                    if (ans === 'no') colorClass = 'text-rose-600';
+
+                    return `
+                        <li class="flex gap-3 items-start">
+                            <span class="font-bold text-slate-400 w-6">${i+1}.</span>
+                            <div class="flex-1">
+                                <p class="text-slate-800">${item.q}</p>
+                                <p class="text-sm font-bold mt-1 ${colorClass}">
+                                    Answer: ${ans ? ans.toUpperCase() : 'Not evaluated'}
+                                </p>
+                            </div>
+                        </li>
+                    `;
+                }).join('');
+                document.getElementById(containerId).innerHTML = html;
+            };
+
+            renderList('rep-c1-list', checklist1);
+            renderList('rep-c2-list', checklist2);
+            renderList('rep-v-list', visualChecklist);
+
+            document.getElementById('rep-score').textContent = `${yesCount} positive indicators out of ${totalAnswered} answered questions.`;
+
+            // Populate Text Areas
+            document.getElementById('rep-use').textContent = getText('useInClass') || 'No notes provided.';
+            document.getElementById('rep-treatment').textContent = getText('treatment') || 'No notes provided.';
+            document.getElementById('rep-revision').textContent = getText('revision') || 'No notes provided.';
+
+            // Populate Recommendation
+            const rec = getVal('recommendation');
+            const recEl = document.getElementById('rep-recommendation');
+            recEl.textContent = rec || 'NOT SELECTED';
+            
+            recEl.className = "inline-block px-4 py-2 rounded font-bold text-lg ";
+            if (rec === 'Excellent') recEl.className += "bg-green-100 text-green-800";
+            else if (rec === 'Good') recEl.className += "bg-blue-100 text-blue-800";
+            else if (rec === 'Needs Improvement') recEl.className += "bg-orange-100 text-orange-800";
+            else recEl.className += "bg-slate-200 text-slate-600";
+
+            // Switch view
+            toggleView('report');
+        }
+
+        function downloadTextSummary() {
+            const getAnsText = (id) => getVal(id) ? getVal(id).toUpperCase() : 'Not Answered';
+            
+            const summary = `
+=========================================================
+SOFTWARE AUDIT HANDOUT: Evaluating Educational Tools
+=========================================================
+
+SOFTWARE EVALUATED: ${getText('softwareName') || 'Not specified'}
+TEACHER NAME: ${getText('teacherName') || 'Not specified'}
+DATE: ${getText('date') || 'Not specified'}
+
+--- 1. FLEXIBLE TOOLS (The Swiss Army Knife Check) ---
+${checklist1.map(item => `Q: ${item.q}\nA: ${getAnsText(item.id)}`).join('\n\n')}
+
+--- 2. INDEPENDENT LEARNING (The Independent Learner Check) ---
+${checklist2.map(item => `Q: ${item.q}\nA: ${getAnsText(item.id)}`).join('\n\n')}
+
+--- 3. VISUAL DESIGN CHECK ---
+${visualChecklist.map(item => `Q: ${item.q}\nA: ${getAnsText(item.id)}`).join('\n\n')}
+
+--- 4. FINAL VERDICT: TEACHER's TREATMENT PLAN ---
+
+Would you use this software in your class? Why or why not?
+A: ${getText('useInClass') || 'No answer provided.'}
+
+What is one "treatment" (change) you would make to make it better for your students?
+A: ${getText('treatment') || 'No answer provided.'}
+
+The Revision Principle: How will you take notes on how your students use this software?
+A: ${getText('revision') || 'No answer provided.'}
+
+FINAL RECOMMENDATION: ${getVal('recommendation') || 'Not Selected'}
+=========================================================
+Generated via Material Doctor Audit Tool
+`;
+            
+            const blob = new Blob([summary], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Software_Audit_${getText('softwareName') || 'Report'}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+    </script>
+</body>
+</html>
